@@ -32,9 +32,19 @@ jobs:
         if: matrix.python == '3.12'
         run: |
           python -m pip install 'playwright>=1.53,<2'
-          CHROME_BIN="$(command -v google-chrome)" python -m tests.browser_smoke
+          CODERL_PREVIEWS="$RUNNER_TEMP/screens" CHROME_BIN="$(command -v google-chrome)" python -m tests.browser_smoke
+      - name: Save example screenshots
+        if: matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-preview
+          path: ${{ runner.temp }}/screens/
+          retention-days: 5
       - name: Container smoke test
         if: matrix.python == '3.12'
         run: |
           docker build --file Dockerfile.review --tag coderl-test .
           docker run --rm --network none coderl-test demo
+          docker build --file tests/Dockerfile.suite --tag coderl-suite:ci tests
+          python -m pip install 'psycopg[binary]>=3.2,<4'
+          python -m tests.deployment_smoke
