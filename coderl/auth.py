@@ -3,13 +3,13 @@ import base64
 import hashlib
 import os
 import secrets
+import time
 from urllib.parse import urlencode, urlsplit
 
 import httpx
+import jwt
 from fastapi import HTTPException
 from fastapi.responses import RedirectResponse
-import time
-import jwt
 from jwt import InvalidTokenError
 
 from .github import API, VERSION

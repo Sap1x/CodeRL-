@@ -231,8 +231,16 @@ def review_file(change, contracts, proposed=()):
                         and not outcome(without[i], cases[i]["expected"])}
         attributed |= affected
         kind = "contract" if affected & bound else "difference" if affected else "inspect"
-        msg = ("Required for the proposed repair on " + str(len(affected)) + " failing case(s)."
-               if affected else "Check whether this change is intentional. No case isolates it.")
+        msg = "Check whether this change is intentional. No replay isolated this edit."
+        if affected:
+            idx = min(affected & bound or affected)
+            c, actual = cases[idx], head_rows[idx]
+            inputs = ", ".join(f"{k}={v!r}" for k,v in c["args"].items())[:115]
+            expected = repr(c["expected"])[:90]
+            result = ("raised " + actual["error"] if "error" in actual
+                      else "returned " + repr(actual["value"])[:90])
+            reference = "the contract requires" if idx in bound else "the original returned"
+            msg = f"For {inputs or 'an empty input'}, the change {result}. " + reference.capitalize() + f" {expected}."
         findings.append(issue(file, edit["line"], edit["rule"], msg, kind, before=edit["old"],
                               after=edit["replace"].rstrip("\r\n") if edit in chosen else "",
                               cases=sorted(affected)))

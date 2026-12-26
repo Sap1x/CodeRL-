@@ -191,6 +191,8 @@ class App(unittest.TestCase):
         self.assertEqual(checks[0]["external_id"],rid)
         self.assertEqual(len(checks[0]["output"]["annotations"]),2)
         self.assertNotIn("processed_orders",str(checks))
+        self.assertNotIn("days_since_purchase",str(checks))
+        self.assertNotIn("IndexError",str(checks))
         self.assertEqual(self.db.get(rid,[REPO])["state"],"done")
 
     def test_workflow_event(self):

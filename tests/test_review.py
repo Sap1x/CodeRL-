@@ -12,7 +12,7 @@ import httpx
 
 from coderl.engine import Change, review
 from coderl.intelligence import fit, load_policy, advise
-from coderl.replay import Unsupported, functions, parse_contracts, run
+from coderl.replay import functions, parse_contracts, run
 from coderl.sources import EXAMPLES, example, export, git, git_changes, snapshot
 from coderl.triage import triage
 
@@ -193,3 +193,13 @@ class Integration(unittest.TestCase):
                               "--repo",folder,"--fail-on","contract","--json"],capture_output=True,text=True)
             self.assertEqual(p.returncode,1,p.stderr)
             self.assertEqual(json.loads(p.stdout)["failed"],1)
+            action_env = dict(os.environ, REVIEW_BASE=git(root,"rev-parse","main").decode().strip(),
+                              REVIEW_HEAD=head,REVIEW_ENFORCE="true",RUNNER_TEMP=target,
+                              GITHUB_WORKSPACE=folder,GITHUB_STEP_SUMMARY=target+"/summary",
+                              GITHUB_OUTPUT=target+"/output")
+            action = subprocess.run([sys.executable,"-I","scripts/action_review.py"],env=action_env,
+                                    capture_output=True,text=True)
+            self.assertEqual(action.returncode,1,action.stderr)
+            self.assertIn("status=attention",(Path(target)/"output").read_text())
+            self.assertIn("Boundary comparison",(Path(target)/"summary").read_text())
+            self.assertIn("::warning file=shop.py",action.stdout)

@@ -1,0 +1,34 @@
+name: CodeRL++ Python regression review
+description: Compare Python changes against base contracts without importing pull request code
+author: Saptarshi Mondal
+branding:
+  icon: git-pull-request
+  color: blue
+inputs:
+  base:
+    description: Base commit from the pull_request event
+    required: true
+  head:
+    description: Head commit from the pull_request event
+    required: true
+  enforce-contracts:
+    description: Fail when a base contract breaks or a syntax error is found
+    default: "false"
+outputs:
+  report:
+    description: Run-local path to the JSON report
+    value: ${{ steps.review.outputs.report }}
+  status:
+    description: Summary review status
+    value: ${{ steps.review.outputs.status }}
+runs:
+  using: composite
+  steps:
+    - name: Replay changed Python functions
+      id: review
+      shell: bash
+      env:
+        REVIEW_BASE: ${{ inputs.base }}
+        REVIEW_HEAD: ${{ inputs.head }}
+        REVIEW_ENFORCE: ${{ inputs.enforce-contracts }}
+      run: python3 -I "$GITHUB_ACTION_PATH/scripts/action_review.py"

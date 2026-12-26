@@ -41,6 +41,7 @@ def check():
             page.locator('[data-tab="Checks"]').click()
             page.get_by_text("IndexError",exact=True).wait_for()
             if os.getenv("CODERL_PREVIEWS"):
+                page.locator("#toast").wait_for(state="hidden")
                 page.screenshot(path=previews/"checks.png",full_page=True)
             page.locator('[data-tab="Patch"]').click()
             with page.expect_download() as result:

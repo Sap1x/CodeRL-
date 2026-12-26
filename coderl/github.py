@@ -186,7 +186,12 @@ class GitHub:
                 line = max(1, f["line"])
                 annotations.append({"path": f["path"], "start_line": line, "end_line": line,
                                     "annotation_level": "warning" if f["kind"] in ("contract","syntax") else "notice",
-                                    "title": f["rule"], "message": f["message"]})
+                                    "title": f["rule"], "message": {
+                                        "contract": "A trusted base contract failed. Inspect the case in CodeRL++.",
+                                        "difference": "Behaviour differs from the base. Check intended behaviour.",
+                                        "syntax": "The changed file could not be parsed as Python.",
+                                        "inspect": "Inspect this change. No replay isolated it.",
+                                    }[f["kind"]]})
         # Never auto-approve a merge or post source, model text or customer inputs.
         summary = (f"**{result['passed']} passed · {result['failed']} changed · {result['skipped']} skipped**"
                    f" across {len(result['files'])} Python file(s).\n\n"

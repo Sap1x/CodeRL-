@@ -131,7 +131,7 @@ function observed(row){
 }
 function cases(file){
   return `<h3 class="file">${escapeHTML(file.path)}</h3><div class="table"><table>
-    <thead><tr><th>Input</th><th>Expected</th><th>Changed</th><th>Candidate</th><th>Result</th></tr></thead>
+    <thead><tr><th>Input</th><th>Expected</th><th>Changed</th><th>Candidate</th><th>PR result</th></tr></thead>
     <tbody>${file.cases.map(c=>`<tr><td><details><summary>${Object.entries(c.args).map(([k,v])=>escapeHTML(k)+" = "+repr(v)).join(", ")||"No arguments"}</summary>
     <code>${escapeHTML(c.function)} · ${escapeHTML(c.source)}${c.state?" · "+repr(c.state):""}</code></details></td>
     <td><code>${repr(c.expected)}</code></td><td><code>${observed(c.head)}</code></td><td><code>${observed(c.candidate)}</code></td>
