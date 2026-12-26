@@ -61,6 +61,22 @@ class Engine(unittest.TestCase):
         self.assertEqual(r["counts"]["syntax"],1)
         self.assertEqual(r["status"],"attention")
 
+    def test_adjacent_insertions_survive_a_boundary_repair(self):
+        for n in range(1,51):
+            old = BASE.replace("500",str(n*13))
+            for op in (">", ">="):
+                new = old.replace(">=",op)+"\n# keep this note\n"
+                r = review([Change("price.py",old,new)])
+                self.assertEqual(bool(r["failed"]), op==">")
+                self.assertFalse(r["counts"]["contract"])
+                self.assertEqual(r["files"][0]["candidate"],op==">")
+                if op==">":
+                    self.assertIn(" # keep this note",r["files"][0]["patch"])
+
+    def test_ambiguous_hunk_is_not_patched(self):
+        from coderl.engine import find_edits
+        self.assertEqual(find_edits("x = 1\nx = 2\n","x = 3\n"),[])
+
     def test_arithmetic(self):
         old = "def total(price, quantity):\n    return price * quantity\n"
         r = review([Change("totals.py",old,old.replace("*","+"))])

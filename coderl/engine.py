@@ -65,17 +65,30 @@ def find_edits(base, head):
         return []
     edits = []
     for kind, i, j, k, l in difflib.SequenceMatcher(None, a, b).get_opcodes():
-        if kind != "replace" or j-i != l-k:
+        if kind != "replace":
             continue
-        for off in range(j-i):
-            old, new = a[i+off], b[k+off]
-            if max(len(old), len(new)) > 600:
+        # Extra lines can share a diff hunk with a one-character edit.
+        # Align only unique matches. Do not guess between similar lines.
+        if (j-i)*(l-k) > 512:
+            continue
+        pairs = {}
+        used = {}
+        for m in range(i,j):
+            for n in range(k,l):
+                if max(len(a[m]),len(b[n])) > 600:
+                    continue
+                rule = edit_type(a[m], b[n])
+                if rule:
+                    pairs.setdefault(n, []).append((m,rule))
+                    used[m] = used.get(m,0)+1
+        for n, options in sorted(pairs.items()):
+            if len(options) != 1 or used[options[0][0]] != 1:
                 continue
-            rule = edit_type(old, new)
-            if rule:
-                ending = new[len(new.rstrip("\r\n")):]
-                edits.append({"line": k+off+1, "rule": rule, "old": new.rstrip("\r\n"),
-                              "replace": old.rstrip("\r\n")+ending})
+            m, rule = options[0]
+            old, new = a[m], b[n]
+            ending = new[len(new.rstrip("\r\n")):]
+            edits.append({"line": n+1, "rule": rule, "old": new.rstrip("\r\n"),
+                          "replace": old.rstrip("\r\n")+ending})
     return edits
 
 
