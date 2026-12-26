@@ -192,6 +192,7 @@ class Observation(BaseModel):
     )
     task_id: str = Field(..., description="Current task identifier")
     difficulty: Difficulty = Field(..., description="Task difficulty")
+    tool_results: dict[str, Any] = Field(default_factory=dict)
     agent_memory_summary: Optional[dict[str, Any]] = Field(
         default=None,
         description="Summary of agent's cross-episode memory (past mistakes, patterns)"

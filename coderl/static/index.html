@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CodeRL++ · Review inbox</title>
+  <link rel="icon" href="/static/mark.svg"><link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap navbar">
+  <div class="brand"><img src="/static/mark.svg" width="32" height="32" alt="">CodeRL<span>++</span></div>
+  <nav id="views" hidden><button data-view="inbox" class="active">Reviews</button><button data-view="analytics">Insights</button></nav>
+  <div class="spacer"></div>
+  <div class="row" id="userbar" hidden>
+    <button class="light" id="settings">Connections</button><button class="light" id="logout">Sign out</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section id="login" hidden>
+    <img src="/static/mark.svg" alt="" width="45" height="45">
+    <h1>Open your workspace</h1>
+    <p>Review pull requests, replay failing cases and inspect candidate patches.</p>
+    <a class="btn primary" href="/auth/github" id="oauth" hidden>Continue with GitHub</a>
+    <form id="loginForm">
+      <label>Operator token<input id="token" type="password" autocomplete="current-password" required placeholder="Paste the private token"></label>
+      <button class="primary">Sign in</button>
+      <p class="caption">Local server? Open the private link printed in your terminal.</p>
+    </form>
+  </section>
+  <section id="workspace" hidden>
+    <div class="pagebar"><div><h1 id="pageTitle">Review inbox</h1><p id="subtitle"></p></div>
+    <div class="row"><button id="refresh" aria-label="Refresh reviews" title="Refresh reviews"><span data-icon="refresh"></span></button>
+      <button class="primary" id="compose"><span data-icon="plus"></span>New review</button></div></div>
+    <section id="inbox">
+      <aside class="panel">
+        <div class="filters">
+          <div class="search"><span data-icon="search"></span><input aria-label="Search reviews" id="search" placeholder="Search reviews"></div>
+          <select aria-label="Filter by repository" id="repo"></select>
+        </div>
+        <div id="list" aria-label="Review list"></div>
+      </aside>
+      <article class="panel" id="detail" aria-label="Review details"></article>
+    </section>
+    <section id="analytics" hidden></section>
+  </section>
+</main>
+<dialog id="new">
+  <form id="createForm">
+    <div class="row"><h2>Review Python code</h2><div class="spacer"></div><button type="button" data-close class="light">Cancel</button></div>
+    <p>Compare a function across two versions. The evaluator supports a bounded Python subset.</p>
+    <label>Repository path<input required id="path" value="pricing.py" maxlength="240" autocomplete="off"></label>
+    <div class="editors">
+      <label>Original<textarea required id="base" spellcheck="false" rows="8" placeholder="Paste original Python source"></textarea></label>
+      <label>Changed<textarea required id="head" spellcheck="false" rows="8" placeholder="Paste changed Python source"></textarea></label>
+    </div>
+    <details><summary>Expected behaviour · Optional JSON</summary>
+      <p>Use an array of base contracts. Without these, differences are advisory.</p>
+      <textarea id="contracts" rows="4" aria-label="Expected behaviour" spellcheck="false" placeholder="[]"></textarea>
+    </details>
+    <div class="row actions"><button type="button" id="fill">Load price example</button><div class="spacer"></div>
+      <button type="button" id="demo">Run refund example</button><button class="primary">Start review</button></div>
+  </form>
+</dialog>
+<dialog id="connections"><div class="row"><h2>Connections</h2><div class="spacer"></div><button data-close class="light">Close</button></div><div id="connectBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</body></html>

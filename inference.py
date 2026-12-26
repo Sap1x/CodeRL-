@@ -147,6 +147,11 @@ class CodeReviewAgent:
             for fname, content in observation['related_files'].items():
                 parts.append(f"\n**{fname}:**\n```\n{content}\n```")
 
+        for field in ("tool_results", "agent_memory_summary"):
+            if observation.get(field):
+                parts.append(f"## {field}")
+                parts.append(json.dumps(observation[field], ensure_ascii=False)[:6000])
+
         # Add step-specific guidance
         step_guidance = STEP_PROMPTS.get(step, STEP_PROMPTS[3])
         parts.append(f"\n### Guidance\n{step_guidance}")

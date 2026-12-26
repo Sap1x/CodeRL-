@@ -1,0 +1,10 @@
+# Optional override. The key is mounted only on the worker.
+services:
+  worker:
+    volumes:
+      - type: bind
+        source: ${CODERL_KEY_PATH:?Use an absolute path to the GitHub App PEM}
+        target: /run/coderl/app.pem
+        read_only: true
+    environment:
+      GITHUB_PRIVATE_KEY_FILE: /run/coderl/app.pem

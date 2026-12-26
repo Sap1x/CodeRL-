@@ -1,0 +1,13 @@
+FROM python:3.12-slim AS service
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 CODERL_DB=/var/lib/coderl/reviews.db
+WORKDIR /srv/coderl
+COPY requirements-review.txt .
+RUN python -m pip install --no-cache-dir -r requirements-review.txt "psycopg[binary]>=3.2,<4" \
+    && groupadd -g 10001 coderl && useradd -u 10001 -g coderl -M coderl \
+    && mkdir -p /var/lib/coderl && chown coderl:coderl /var/lib/coderl
+COPY coderl ./coderl
+COPY examples/refunds ./examples/refunds
+USER 10001:10001
+EXPOSE 8777
+ENTRYPOINT ["python", "-m", "coderl"]
+CMD ["serve","--host","0.0.0.0"]

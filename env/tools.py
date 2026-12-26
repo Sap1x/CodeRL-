@@ -5,7 +5,7 @@ Provides 6 tools that agents can invoke during code review:
     - inspect_function: Returns function signature and metadata
     - trace_variable: Returns variable usage chain
     - get_call_graph: Returns caller/callee relationships
-    - check_test_coverage: Returns simulated coverage data
+    - check_test_coverage: Reports coverage availability
     - inspect_import: Examines module imports and usage
     - search_codebase: Searches for patterns across code
 """
@@ -30,7 +30,7 @@ class ToolSimulator:
         - inspect_function: Returns function signature and docstring
         - trace_variable: Returns variable usage chain
         - get_call_graph: Returns caller/callee relationships for a function
-        - check_test_coverage: Returns simulated test coverage data
+        - check_test_coverage: Reports coverage availability
         - inspect_import: Examines what is imported and how it's used
         - search_codebase: Searches entire repo for a pattern or symbol
     """
@@ -225,43 +225,18 @@ class ToolSimulator:
         }
 
     def _check_test_coverage(self, file_name: str) -> dict[str, Any]:
-        """
-        Return simulated test coverage data for a file.
-
-        Generates coverage based on the code diff — lines with known
-        ground truth issues are marked as uncovered (simulating the
-        gap that tests don't catch the bugs).
-        """
-        lines = self._task.code_diff.split("\n")
-        total_lines = len(lines)
-
-        # Ground truth issue lines are "uncovered"
-        uncovered_lines = [gt.line for gt in self._task.ground_truth]
-
-        # Added lines (+) that aren't in ground truth are "covered"
-        covered_lines = []
-        for i, line in enumerate(lines, 1):
-            if line.startswith("+") and not line.startswith("+++"):
-                if i not in uncovered_lines:
-                    covered_lines.append(i)
-
-        coverage_pct = (
-            len(covered_lines) / (len(covered_lines) + len(uncovered_lines)) * 100
-            if (covered_lines or uncovered_lines)
-            else 0.0
-        )
-
+        """Expose availability, never infer execution coverage from answer labels."""
         return {
             "success": True,
             "tool": "check_test_coverage",
             "argument": file_name,
             "result": {
                 "file": file_name,
-                "coverage_percentage": round(coverage_pct, 1),
-                "total_lines": total_lines,
-                "covered_lines": len(covered_lines),
-                "uncovered_lines": uncovered_lines[:15],  # Cap output
-                "note": "Lines with low coverage may contain untested edge cases or bugs.",
+                "coverage_percentage": None,
+                "covered_lines": None,
+                "uncovered_lines": [],
+                "available": False,
+                "note": "No measured coverage was supplied for this task.",
             },
         }
 
