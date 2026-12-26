@@ -42,7 +42,7 @@ GitHub documentation covers [webhook signatures](https://docs.github.com/en/webh
 
 ### Data and access boundaries
 
-- The automatic path reads files at the merge base and the proposed commit. It compares up to 16 Python files in the first 100 changed paths, each up to 96,000 bytes. Removed, unsupported and oversized inputs can produce scope limitations. Cross-fork file access depends on the app installation.
+- The automatic path reads files at the merge base and the proposed commit. It compares up to 32 Python files in the first 100 changed paths, each up to 96,000 bytes. Removed, unsupported and oversized inputs can produce scope limitations. Cross-fork file access depends on the app installation.
 - Base `.coderl.json` must be a valid JSON array with up to 64 cases and fit 65,536 bytes. Each case contains `file`, `function`, `args` and `expected`. An optional `state` dictionary supplies plain instance fields for a single class method. Do not include personal or confidential inputs.
 - The evaluator supports selected arithmetic, comparisons, conditions, assignments, JSON container access, simple `len` and single-generator `next` lookups. It has an expression budget. No repository module is imported by the API or its review worker. Decorators, arbitrary function calls, loops, asynchronous methods and unsupported states can return an inconclusive result. The interpreter cannot model arbitrary Python semantics or side effects.
 - Baseline contracts, test inputs, changed lines in findings, patches, feedback, titles, test code and model notes can be retained. Queued manual comparisons temporarily contain the submitted source. Terminal jobs discard that payload. No live model integration is enabled by default.

@@ -191,9 +191,11 @@ class GitHub:
                                         "difference": "Behaviour differs from the base. Check intended behaviour.",
                                         "syntax": "The changed file could not be parsed as Python.",
                                         "inspect": "Inspect this change. No replay isolated it.",
+                                        "static": f["message"],
                                     }[f["kind"]]})
         # Never auto-approve a merge or post source, model text or customer inputs.
-        summary = (f"**{result['passed']} passed · {result['failed']} changed · {result['skipped']} skipped**"
+        summary = (f"Static checks · {result['static_files']} files, {result['counts']['static']} observations.\n\n"
+                   f"**{result['passed']} passed · {result['failed']} changed · {result['skipped']} skipped**"
                    f" across {len(result['files'])} Python file(s).\n\n"
                    f"{len(result['limitations'])+sum(len(f['limitations']) for f in result['files'])} scope limitations. "
                    "Only the first 50 deterministic findings are annotated. "

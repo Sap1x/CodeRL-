@@ -24,9 +24,12 @@ def main():
     count = sum(len(f["limitations"]) for f in report["files"])+len(report["limitations"])
     lines = ["## CodeRL++ · "+report["status"], "",
              f"Compared {len(changes)} Python files against the common ancestor of this pull request.",
+             "", f"Static checks ran on {report['static_files']} files and found {report['counts']['static']} new diagnostics.",
              "", f"**{report['passed']} passed · {report['failed']} changed · {report['skipped']} skipped**",
              "", f"Scope limits reported · {count}", "",
              "A behaviour difference can be intentional. This bounded replay complements project tests.", ""]
+    if not report["total"]:
+        lines.extend(["No behavioural comparison ran. Check scope and run the project's tests.", ""])
     shown = 0
     for file in report["files"]:
         for finding in file["findings"]:

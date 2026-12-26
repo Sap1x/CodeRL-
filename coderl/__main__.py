@@ -52,6 +52,7 @@ def parser():
 
 def render(report):
     print(f"CodeRL++   {report['status'].upper()}   {report['mode']}")
+    print(f"Static checks · files {report['static_files']} · new diagnostics {report['counts']['static']}")
     print(f"{report['passed']} passed · {report['failed']} changed · {report['skipped']} skipped")
     for file in report["files"]:
         for f in file["findings"]:

@@ -9,9 +9,10 @@ import time
 from dataclasses import dataclass
 from itertools import islice
 
+from .quality import lint
 from .replay import MAX_BYTES, MAX_CASES, Unsupported, functions, probes, run
 
-MAX_FILES = 16
+MAX_FILES = 32
 MAX_EDITS = 10
 
 
@@ -135,7 +136,7 @@ def issue(path, line, rule, message, kind, **details):
 def review_file(change, contracts, proposed=()):
     file, base, head = change.path, change.base, change.head
     out = {"path": file, "cases": [], "findings": [], "limitations": [], "patch": "", "tests": "",
-           "symbols": [], "candidate": False}
+           "symbols": [], "candidate": False, "static_checked": False}
     notes, findings = out["limitations"], out["findings"]
     try:
         old = functions(base)
@@ -153,6 +154,13 @@ def review_file(change, contracts, proposed=()):
 
     changed = [name for name, target in new.items() if name not in old or
                ast.dump(target.node) != ast.dump(old[name].node)]
+    if head.strip():
+        notices = list(islice(lint(base,head),21))
+        out["static_checked"] = True
+        for n in notices[:20]:
+            findings.append(issue(file, n.line, n.name, n.explanation, "static"))
+        if len(notices) > 20:
+            notes.append("Static diagnostics limited to the first 20 per file.")
     edits = find_edits(base, head)
     # Only suggest edits inside functions analysed by the bounded evaluator.
     edited_nodes = [new[k].node for k in changed]
@@ -191,7 +199,10 @@ def review_file(change, contracts, proposed=()):
     if uncovered:
         notes.append(f"{len(uncovered)} changed functions have no supported replay.")
     if not cases:
-        notes.append("No executable comparison. Add base contracts or run the project tests.")
+        if not old and new:
+            notes.append("No comparable base functions. Static checks only.")
+        else:
+            notes.append("No executable comparison. Add base contracts or run the project tests.")
     if len(cases) == MAX_CASES:
         notes.append("Case budget reached. Other inputs may remain untested.")
     head_rows = evaluate(new, cases)
@@ -284,7 +295,7 @@ def review(changes, contracts=(), *, memory=(), advisor=None, policy=None, limit
             file["findings"].sort(key=lambda f: -f["priority"])
         reports.append(file)
     findings = [f for file in reports for f in file["findings"]]
-    counts = {"contract": 0, "difference": 0, "inspect": 0, "syntax": 0, "advisory": 0}
+    counts = {"contract": 0, "static": 0, "difference": 0, "inspect": 0, "syntax": 0, "advisory": 0}
     for i, f in enumerate(findings):
         f["id"] = i
         counts[f["kind"]] += 1
@@ -296,7 +307,8 @@ def review(changes, contracts=(), *, memory=(), advisor=None, policy=None, limit
     status = ("attention" if counts["syntax"] or counts["contract"] else
               "review" if findings else "limited" if notes or any(f["limitations"] for f in reports)
               else "clear")
-    return {"status": status, "files": reports, "counts": counts, "limitations": notes,
+    return {"static_files": sum(f["static_checked"] for f in reports),
+            "status": status, "files": reports, "counts": counts, "limitations": notes,
             "total": len(cases), "failed": failed, "skipped": skipped,
             "passed": len(cases)-failed-skipped, "duration_ms": round((time.monotonic()-start)*1000),
             "mode": "bounded Python subset", "policy": bool(policy)}

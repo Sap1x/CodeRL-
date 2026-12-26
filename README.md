@@ -64,7 +64,7 @@ Use a fresh output directory for every export. It contains `report.json`, `candi
 
 ## Pull request automation
 
-**GitHub Actions** is the simplest route. Copy [the replay workflow](.github/workflows/replay.yml) into the target repository's `.github/workflows/` directory. It uses a pinned action, read-only checkout and the Python standard library. The job annotates findings and publishes a summary, without importing the proposed files or sending code to a model. It defaults to advisory mode. The pinned action revision is independent of this branch, so update it deliberately when upgrading.
+**GitHub Actions** is the simplest route. Copy [the replay workflow](.github/workflows/replay.yml) into the target repository's `.github/workflows/` directory. It uses a pinned action, read-only checkout and the Python standard library. The job annotates findings and publishes a summary, without importing the proposed files or sending code to a model. It defaults to advisory mode. Even without a comparable base, static checks cover shared mutable defaults, repeated keys, unreachable code, tuple conditions, identity comparisons and returns in finally blocks. The pinned action revision is independent of this branch, so update it deliberately when upgrading.
 
 **GitHub App** adds an inbox, optional GitHub login, CI failure triage, repository-scoped history and optional neutral check runs. See [deployment and permissions](docs/OPERATIONS.md#connect-github). The GitHub App needs separate registration and an HTTPS host.
 

@@ -16,7 +16,7 @@ function icons(){
 }
 let me, jobs=[], selected="", current=null, view="inbox", tab="Findings", timer, loading=0;
 const names={attention:"Needs attention",review:"Review needed",limited:"Limited",clear:"Checks passed",failed:"Failed",
-  superseded:"Superseded",running:"Running",queued:"Queued",contract:"Contract failed",syntax:"Syntax",difference:"Behaviour changed",
+  superseded:"Superseded",running:"Running",queued:"Queued",contract:"Contract failed",static:"Static check",syntax:"Syntax",difference:"Behaviour changed",
   advisory:"Model note",inspect:"Inspect",pass:"Pass",fail:"Fail",skip:"Skipped"};
 const badge=state=>`<span class="badge ${escapeHTML(state)}">${escapeHTML(names[state]||state)}</span>`;
 const date=ts=>new Date(ts*1000).toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
@@ -158,6 +158,7 @@ function render(){
     html+=`<div class="summary"><div class="row"><b>Regression checks</b><span class="caption">${r.passed} passed · ${r.failed} changed · ${r.skipped} skipped</span></div>
     <div class="track" aria-hidden="true">${checks.map(c=>`<i class="${c.passed?"ok":c.head.skip?"":"bad"}"></i>`).join("")}</div></div>`;
   }
+  if(!total && r.files)html+='<p class="caption">Files checked statically · '+r.static_files+'. No comparable cases ran.</p>';
   html+="</div>";
   if(j.state!=="done")html+=empty(j.error||"Waiting for results",j.state==="failed"?"Review worker settings and submit a new review.":"This page updates automatically.");
   else if(r.ci){
