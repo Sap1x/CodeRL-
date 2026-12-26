@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check Python changes against the base revision
-        uses: Sap1x/CodeRL-@e7507840a87428a335334dd6ddaeda94adf00222
+        uses: Sap1x/CodeRL-@ad19e3c24838cd3544088e52c8b09df5151d312a
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}
