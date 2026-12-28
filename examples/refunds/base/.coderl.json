@@ -1,0 +1,8 @@
+[
+  {"file": "orders.py", "function": "OrderProcessor.get_refund_amount", "args": {"order_id": 0, "days_since_purchase": 29}, "state": {"processed_orders": [{"id": 0, "total": 1000}]}, "expected": 1000},
+  {"file": "orders.py", "function": "OrderProcessor.get_refund_amount", "args": {"order_id": 0, "days_since_purchase": 30}, "state": {"processed_orders": [{"id": 0, "total": 1000}]}, "expected": 1000},
+  {"file": "orders.py", "function": "OrderProcessor.get_refund_amount", "args": {"order_id": 0, "days_since_purchase": 31}, "state": {"processed_orders": [{"id": 0, "total": 1000}]}, "expected": 500},
+  {"file": "orders.py", "function": "OrderProcessor.get_refund_amount", "args": {"order_id": 0, "days_since_purchase": 60}, "state": {"processed_orders": [{"id": 0, "total": 1000}]}, "expected": 500},
+  {"file": "orders.py", "function": "OrderProcessor.get_refund_amount", "args": {"order_id": 0, "days_since_purchase": 61}, "state": {"processed_orders": [{"id": 0, "total": 1000}]}, "expected": 0},
+  {"file": "orders.py", "function": "OrderProcessor.get_refund_amount", "args": {"order_id": 42, "days_since_purchase": 29}, "state": {"processed_orders": [{"id": 42, "total": 1000}]}, "expected": 1000}
+]

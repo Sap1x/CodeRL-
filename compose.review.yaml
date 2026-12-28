@@ -1,0 +1,36 @@
+name: coderl
+x-review: &review
+  build:
+    context: .
+    dockerfile: Dockerfile.review
+  image: coderl-review:local
+  restart: unless-stopped
+  read_only: true
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:size=16m,noexec,nosuid
+  volumes:
+    - state:/var/lib/coderl
+  env_file: .env
+  pids_limit: 96
+  mem_limit: 768m
+services:
+  api:
+    <<: *review
+    command: ["serve","--host","0.0.0.0","--external-worker"]
+    ports: ["127.0.0.1:8777:8777"]
+    healthcheck:
+      test: ["CMD","python","-c","import http.client; c=http.client.HTTPConnection('127.0.0.1',8777,timeout=3); c.request('GET','/readyz'); assert c.getresponse().status==200"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+  worker:
+    <<: *review
+    command: ["worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  state:

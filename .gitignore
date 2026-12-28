@@ -30,3 +30,11 @@ trajectories/
 *.pt
 *.safetensors
 wandb/
+
+# Local reviews, operator credentials and exports
+.coderl/
+*.pem
+*.db*
+.env.*
+!.env.example
+review-output/

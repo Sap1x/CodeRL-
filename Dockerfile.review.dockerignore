@@ -1,0 +1,11 @@
+*
+!requirements-review.txt
+!coderl/
+!coderl/**
+!examples/
+!examples/refunds/
+!examples/refunds/**
+**/__pycache__
+**/*.pyc
+**/.env
+**/*.pem

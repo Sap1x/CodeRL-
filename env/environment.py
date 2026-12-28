@@ -397,6 +397,7 @@ class CodeReviewEnv:
             task_id=self._current_task.id,
             difficulty=self._current_task.difficulty,
             agent_memory_summary=memory_summary,
+            tool_results=dict(self._state.tool_results),
             phase_transition=phase_transition,
         )
 
